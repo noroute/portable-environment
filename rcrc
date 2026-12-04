@@ -1,3 +1,3 @@
 DOTFILES_DIRS="$HOME/git/portable-environment"
-EXCLUDES="README.md Library img claude/settings.json"
+EXCLUDES="README.md Library img raycast claude/settings.json"
 SYMLINK_DIRS="config/zsh"
