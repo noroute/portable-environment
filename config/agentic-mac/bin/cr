@@ -1,0 +1,249 @@
+#!/bin/bash
+# cr: several agents, each with its own worktree and its own ports.
+#
+#   cr new NAME ["task"]   new worktree, ports and agent; add -c, -x or -a for claude, codex or agy
+#   cr hq                  all agents on one screen (Hyper D)
+#   cr ls                  the same as a list
+#   cr go [NAME]           go to an agent; without a name to the next one that needs you
+#   cr clean               remove worktrees whose work is merged; asks for each one
+#
+# The worktrees are the ones herdr makes, so Ctrl+B with Shift+G, M, D and Shift+C works on them too.
+set -euo pipefail
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
+self=$0
+if [ -L "$self" ]; then self=$(readlink "$self"); fi
+HERE=$(cd "$(dirname "$self")" && pwd)
+
+stop() { printf 'cr: %s\n' "$*" >&2; exit 1; }
+show_usage() { sed -n '2,/^# The/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+need_herdr() { herdr workspace list >/dev/null 2>&1 || stop "herdr is not running. Hyper Enter opens it, or type herdr"; }
+main_project() { git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p'; }
+terminal() { if command -v aerospace >/dev/null; then aerospace workspace T 2>/dev/null || true; fi; }
+error_text() { jq -r '.error.message? // .' 2>/dev/null || true; }
+
+# --- ports --------------------------------------------------------------------------------------
+# Each worktree gets ten ports: PORT and the nine after it. The number is kept in Git's own folder
+# for that worktree, so it is never committed and goes away together with the worktree.
+
+port_file() { printf '%s/agentic-mac-port' "$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null)"; }
+port_of() { cat "$(port_file "$1")" 2>/dev/null || true; }
+
+all_worktrees() { # of every project that is open in herdr, and of this one
+  {
+    main_project
+    herdr workspace list 2>/dev/null | jq -r '.result.workspaces[].worktree.repo_root // empty'
+  } | sort -u | while IFS= read -r root; do
+    git -C "$root" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p'
+  done
+}
+
+give_port() { # folder: prints its port, and picks one that nobody has
+  local port start n taken dir
+  port=$(port_of "$1")
+  if [ -z "$port" ]; then
+    taken=" $(all_worktrees | while IFS= read -r dir; do port_of "$dir"; done | tr '\n' ' ') "
+    start=$(($(printf '%s' "$1" | cksum | cut -d' ' -f1) % 90))
+    n=0
+    while [ "$n" -lt 90 ]; do
+      port=$((3100 + (start + n) % 90 * 10))
+      case "$taken" in
+        *" $port "*) ;;
+        *) if ! /usr/sbin/lsof -nP "-iTCP:$port-$((port + 9))" -sTCP:LISTEN >/dev/null 2>&1; then break; fi ;;
+      esac
+      n=$((n + 1))
+    done
+    [ "$n" -lt 90 ] || stop "all ports from 3100 to 3999 are taken. cr clean removes worktrees you no longer need"
+    printf '%s\n' "$port" >"$(port_file "$1")"
+  fi
+  printf '%s\n' "$port"
+}
+
+# --- new ----------------------------------------------------------------------------------------
+
+cmd_new() {
+  local kind=${CR_AGENT:-} name task root made pane folder port prompt error
+  while :; do
+    case "${1:-}" in
+      -c | --claude) kind=claude ;;
+      -x | --codex) kind=codex ;;
+      -a | --agy) kind=agy ;;
+      -*) stop "unknown option: $1" ;;
+      *) break ;;
+    esac
+    shift
+  done
+  [ $# -ge 1 ] || stop 'a name is missing. Example: cr new login-form "Build the login form in docs/login.md"'
+  name=$1
+  shift
+  task=$*
+  if ! [[ $name =~ ^[a-z][a-z0-9-]{0,31}$ ]]; then
+    stop "\"$name\" cannot be a name. Use small letters, digits and -, up to 32, for example login-form"
+  fi
+  if [ -z "$kind" ]; then
+    for kind in claude codex agy ""; do if command -v "$kind" >/dev/null 2>&1; then break; fi; done
+  fi
+  [ -n "$kind" ] || stop "no agent found. Install claude, codex or agy first"
+  command -v "$kind" >/dev/null || stop "$kind is not installed"
+  root=$(main_project)
+  [ -n "$root" ] || stop "this folder is not a Git project"
+  git -C "$root" rev-parse -q --verify HEAD >/dev/null || stop "the project has no commit yet. Make one first"
+  need_herdr
+
+  made=$(herdr worktree create --cwd "$root" --branch "$name" --label "$name" --no-focus 2>&1) ||
+    stop "herdr could not make the worktree: $(printf '%s' "$made" | error_text)"
+  pane=$(jq -r .result.root_pane.pane_id <<<"$made")
+  folder=$(jq -r .result.workspace.worktree.checkout_path <<<"$made")
+  port=$(give_port "$folder")
+  echo "Worktree $name, from $(git -C "$root" branch --show-current). Ports $port to $((port + 9))."
+
+  sleep 1 # the shell in the new pane has to be ready
+  herdr pane run "$pane" "export PORT=$port" >/dev/null
+  if ! error=$(herdr agent start "$name" --kind "$kind" --pane "$pane" --timeout 45000 2>&1); then
+    echo "$kind is not ready yet: $(printf '%s' "$error" | error_text)"
+    echo "Look at it with: cr go $name"
+    if [ -n "$task" ]; then echo "Then give it the task: $task"; fi
+    exit 1
+  fi
+  if [ -n "$task" ]; then
+    prompt="$task
+
+You work in your own Git worktree on the branch $name. If you start a server, use port $port (it is in \$PORT); $((port + 1)) to $((port + 9)) are yours as well."
+    if ! error=$(herdr agent prompt "$name" "$prompt" 2>&1); then
+      echo "$kind has a question first: $(printf '%s' "$error" | error_text)"
+      echo "Answer it with: cr go $name"
+      echo "Then give it the task: $task"
+      exit 1
+    fi
+  fi
+  echo "$kind is at work. Go there with: cr go $name"
+}
+
+# --- ls and go ----------------------------------------------------------------------------------
+
+cmd_ls() {
+  need_herdr
+  local spaces state name agent folder port
+  spaces=$(herdr workspace list | jq -c '[.result.workspaces[] | {key: .workspace_id, value: .label}] | from_entries')
+  {
+    printf 'STATE\tNAME\tAGENT\tPORT\tBRANCH\tCHANGES\n'
+    herdr agent list | jq -r --argjson spaces "$spaces" '
+      def rank: {blocked: 0, done: 1, working: 2, idle: 3}[.agent_status] // 4;
+      def told: {blocked: "needs you"}[.agent_status] // .agent_status;
+      .result.agents | sort_by(rank)[]
+      | [told, $spaces[.workspace_id] // .workspace_id, .agent // "-", .cwd // "-"] | @tsv' |
+      while IFS=$'\t' read -r state name agent folder; do
+        port=$(port_of "$folder")
+        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$state" "$name" "$agent" "${port:--}" \
+          "$(git -C "$folder" branch --show-current 2>/dev/null | grep . || echo -)" \
+          "$(git -C "$folder" status --porcelain 2>/dev/null | grep -c . || true)"
+      done
+  } | column -t -s $'\t'
+}
+
+cmd_go() {
+  local pane
+  if [ $# -eq 0 ]; then exec "$HERE/next-agent"; fi
+  need_herdr
+  pane=$({
+    herdr workspace list
+    herdr agent list
+  } | jq -rs --arg q "$1" '
+    (.[0].result.workspaces | map({key: .workspace_id, value: .label}) | from_entries) as $spaces
+    | [.[1].result.agents[] | {pane: .pane_id, names: ([.name, $spaces[.workspace_id]] | map(. // "" | ascii_downcase))}]
+    | ($q | ascii_downcase) as $q
+    | (map(select(any(.names[]; . == $q))) + map(select(any(.names[]; contains($q)))))[0].pane // empty')
+  [ -n "$pane" ] || stop "no agent matches \"$1\". cr ls shows all of them"
+  herdr agent focus "$pane" >/dev/null
+  terminal
+}
+
+# --- clean --------------------------------------------------------------------------------------
+# Removes a worktree only if nothing can get lost: everything committed, and the branch merged.
+
+# Prints why the worktree has to stay, or nothing if it can go.
+why_keep() { # root, folder, branch, tip
+  local target upstream merged
+  if [ -z "$3" ]; then echo "it is not on a branch"; return 0; fi
+  if [ -n "$(git -C "$2" status --porcelain 2>/dev/null || echo unknown)" ]; then echo "changes are not committed"; return 0; fi
+  if herdr agent list 2>/dev/null | jq -e --arg f "$2" 'any(.result.agents[];
+      ((.cwd // "") + "/" | startswith($f + "/")) and (.agent_status == "working" or .agent_status == "blocked"))' >/dev/null; then
+    echo "an agent is at work there"
+    return 0
+  fi
+  # A new branch looks merged, because it has nothing of its own yet
+  if [ "$(git -C "$1" reflog show "refs/heads/$3" 2>/dev/null | grep -c . || true)" -le 1 ]; then echo "nothing was committed there yet"; return 0; fi
+
+  target=$(main_branch "$1")
+  if [ "$target" = "$3" ]; then echo "this is the main branch"; return 0; fi
+  for upstream in "refs/heads/$target" "refs/remotes/origin/$target"; do
+    if git -C "$1" merge-base --is-ancestor "$4" "$upstream" 2>/dev/null; then return 0; fi
+  done
+  # Squashed on GitHub: the pull request must be merged with exactly this last commit
+  if command -v gh >/dev/null && git -C "$1" remote get-url origin >/dev/null 2>&1; then
+    merged=$(cd "$1" && gh pr list --head "$3" --state merged --json headRefOid --jq '.[].headRefOid' </dev/null 2>/dev/null || true)
+    case "$merged" in *"$4"*) return 0 ;; esac
+  fi
+  echo "not merged into $target"
+}
+
+main_branch() { # root
+  local name
+  name=$(git -C "$1" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)
+  name=${name#origin/}
+  if [ -z "$name" ]; then
+    for name in main master ""; do
+      if [ -n "$name" ] && git -C "$1" show-ref -q --verify "refs/heads/$name"; then break; fi
+    done
+  fi
+  printf '%s\n' "${name:-$(git -C "$1" branch --show-current)}"
+}
+
+cmd_clean() {
+  local root here folder branch tip why lost answer space removed
+  root=$(main_project)
+  [ -n "$root" ] || stop "this folder is not a Git project"
+  here=$(git rev-parse --show-toplevel)
+  cd "$root"
+  git worktree list --porcelain | sed -n 's/^worktree //p' | sed 1d >"${TMPDIR:-/tmp}/cr-clean.$$"
+  exec 3<"${TMPDIR:-/tmp}/cr-clean.$$"
+  rm "${TMPDIR:-/tmp}/cr-clean.$$"
+  while IFS= read -r folder <&3; do
+    [ -d "$folder" ] || continue
+    branch=$(git -C "$folder" symbolic-ref -q --short HEAD || true)
+    tip=$(git -C "$folder" rev-parse HEAD)
+    if [ "$folder" = "$here" ]; then why="you are in it"; else why=$(why_keep "$root" "$folder" "$branch" "$tip"); fi
+    if [ -n "$why" ]; then
+      echo "keep    ${branch:-$folder}: $why"
+      continue
+    fi
+    echo "merged  $branch"
+    lost=$(git -C "$folder" status --porcelain --ignored | sed -n 's/^!! //p' | head -n 8 | tr '\n' ' ')
+    if [ -n "$lost" ]; then echo "        files that Git ignores would go, too: $lost"; fi
+    read -r -p "        remove the worktree and the branch? [y/N] " answer || answer=""
+    case "$answer" in y | Y) ;; *) continue ;; esac
+
+    # No --force anywhere: if something changed in the meantime, Git refuses.
+    space=$(herdr workspace list 2>/dev/null |
+      jq -r --arg f "$folder" 'first(.result.workspaces[] | select(.worktree.checkout_path == $f) | .workspace_id) // empty' || true)
+    if [ -n "$space" ]; then
+      removed=$(herdr worktree remove --workspace "$space" 2>&1) || {
+        echo "        kept: $(printf '%s' "$removed" | error_text)"
+        continue
+      }
+    else
+      git worktree remove "$folder" || continue
+    fi
+    # Deletes the branch only if it still ends at the commit we checked
+    if git update-ref -d "refs/heads/$branch" "$tip"; then echo "        removed"; else echo "        the branch has new commits, it stays"; fi
+  done
+}
+
+case "${1:-}" in
+  new) shift && cmd_new "$@" ;;
+  ls) cmd_ls ;;
+  hq) exec uv run --quiet --script "$HERE/cr-hq.py" ;;
+  go) shift && cmd_go "$@" ;;
+  clean) cmd_clean ;;
+  "" | help | -h | --help) show_usage ;;
+  *) show_usage >&2 && exit 2 ;;
+esac
