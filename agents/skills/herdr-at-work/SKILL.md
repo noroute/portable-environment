@@ -1,0 +1,1 @@
+../../../claude/skills/herdr-at-work/SKILL.md
