@@ -34,7 +34,7 @@ Portable minimal, opinionated dotfiles for Mac, managed with [rcm](https://githu
 
 ### Git
 
-Aliases (via oh-my-zsh git plugin), global gitignore.
+Aliases (via oh-my-zsh git plugin), global gitignore, diffs with [delta](https://github.com/dandavison/delta).
 
 ### macOS
 
@@ -50,6 +50,11 @@ Several coding agents at once in [herdr](https://herdr.dev), adapted from [agent
 - `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
 - herdr keys (`config/herdr/config.toml`), after `Ctrl B`: `A` / `Shift A` next / previous agent, `D` lazygit, `M` main project, `Shift C` remove this worktree.
 - Shell: `lg` (lazygit), `y` (yazi, stays in the folder you quit in), `Ctrl R` (fzf history search).
+- The skill `herdr-at-work` lets agents show a document in a pane beside them or start a second agent, for example as a reviewer.
+
+### Terminal
+
+[Ghostty](https://ghostty.org) (`config/ghostty/config`): JetBrains Mono Nerd Font, Catppuccin Mocha.
 
 ### Raycast
 

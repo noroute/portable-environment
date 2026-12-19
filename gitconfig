@@ -51,6 +51,14 @@
   whitespace=fix,-indent-with-non-tab,trailing-space,cr-at-eol
   excludesfile = ~/.gitignore_global
   autocrlf = input
+  # delta shows readable diffs; less, where it isn't installed
+  pager = "if command -v delta >/dev/null; then delta; else less; fi"
+
+[interactive]
+  diffFilter = "if command -v delta >/dev/null; then delta --color-only; else cat; fi"
+
+[delta]
+  navigate = true # n and N jump between files
 
 ###########
 # Aliases #

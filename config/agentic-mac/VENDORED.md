@@ -13,8 +13,12 @@ The first commit of this folder holds the unchanged copies. Changes since then:
   direct subfolders, so `kindle` finds `kindle-dashboard` and not `kindle-dashboard/kindle`; reuses
   a herdr workspace that has a pane in the folder, whatever its label.
 
-Not taken: `setup.sh` (rcm does that job), Karabiner, the AeroSpace config, `show-window` and the
-`herdr-at-work` skill.
+The skill `claude/skills/herdr-at-work` (from `modules/agents/skill`) lacks the section on opening a
+file on an AeroSpace workspace. `agents/skills/herdr-at-work` links to it, for Codex and others.
+`config/ghostty/config` (from `modules/terminal/ghostty`) always uses the dark theme, to match herdr,
+keeps the title bar, and leaves Option alone, so it stays Alt on a US layout for the Emacs keys.
+
+Not taken: `setup.sh` (rcm does that job), Karabiner, the AeroSpace config and `show-window`.
 
 To update: copy the files again, reapply the changes above, and run upstream's `tests/test_cr.py`,
 `test_herdr.py` and `test_cockpit.py` against them.
