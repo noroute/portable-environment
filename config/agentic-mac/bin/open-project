@@ -3,13 +3,13 @@
 set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
 query=${1:?which project?}
-root=$(cat "$HOME/.config/agentic-mac/projects")
+root=${AGENTIC_PROJECTS:-$HOME/git}
 
 # The exact name wins, then the shortest name that contains what you typed.
 if [ -d "$root/$query" ]; then
   dir="$root/$query"
 else
-  dir=$(find "$root" -mindepth 1 -maxdepth 2 -type d ! -path '*/.*' ! -path '*/node_modules*' |
+  dir=$(find "$root" -mindepth 1 -maxdepth 1 -type d ! -name '.*' |
     awk -F/ -v q="$query" 'index(tolower($NF), tolower(q)) { print length($NF) "\t" $0 }' |
     sort -n | head -n 1 | cut -f2-)
 fi
@@ -24,7 +24,11 @@ for app in Zed "Visual Studio Code" Cursor; do
 done
 
 "$(dirname "$0")/show-herdr"
+# A workspace with that name, else one that has a pane in the folder (its label may differ)
 id=$(herdr workspace list | jq -r --arg n "$name" 'first(.result.workspaces[] | select(.label == $n) | .workspace_id) // empty')
+if [ -z "$id" ]; then
+  id=$(herdr pane list | jq -r --arg d "$dir" 'first(.result.panes[] | select(.cwd == $d) | .workspace_id) // empty')
+fi
 if [ -n "$id" ]; then
   herdr workspace focus "$id" >/dev/null
 else

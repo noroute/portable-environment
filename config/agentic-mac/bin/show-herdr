@@ -12,5 +12,7 @@ if ! herdr workspace list >/dev/null 2>&1; then
   done
 elif command -v aerospace >/dev/null; then
   if [ -z "$(aerospace list-windows --workspace T 2>/dev/null)" ]; then "$here/open-herdr"; fi
-  aerospace workspace T || true
+  "$here/show-terminal"
+else
+  "$here/show-terminal"
 fi

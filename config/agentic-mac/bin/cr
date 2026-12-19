@@ -18,7 +18,7 @@ stop() { printf 'cr: %s\n' "$*" >&2; exit 1; }
 show_usage() { sed -n '2,/^# The/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 need_herdr() { herdr workspace list >/dev/null 2>&1 || stop "herdr is not running. Hyper Enter opens it, or type herdr"; }
 main_project() { git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p'; }
-terminal() { if command -v aerospace >/dev/null; then aerospace workspace T 2>/dev/null || true; fi; }
+terminal() { "$HERE/show-terminal"; }
 error_text() { jq -r '.error.message? // .' 2>/dev/null || true; }
 
 # --- ports --------------------------------------------------------------------------------------

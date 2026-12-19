@@ -1,0 +1,5 @@
+#!/bin/bash
+# Bring the terminal to the front: its AeroSpace workspace, or just Ghostty without AeroSpace.
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
+if command -v aerospace >/dev/null; then aerospace workspace T 2>/dev/null && exit 0; fi
+open -a Ghostty || true

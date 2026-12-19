@@ -14,4 +14,4 @@ pane=$(jq -r '
   | .[0].pane_id // empty' <<<"$agents")
 
 if [ -n "$pane" ]; then herdr agent focus "$pane" >/dev/null; fi
-if command -v aerospace >/dev/null; then aerospace workspace T 2>/dev/null || true; fi
+"$(dirname "$0")/show-terminal"

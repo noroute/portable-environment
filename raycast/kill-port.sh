@@ -2,7 +2,7 @@
 # @raycast.schemaVersion 1
 # @raycast.title Kill Port
 # @raycast.mode compact
-# @raycast.packageName agentic-mac
+# @raycast.packageName Agents
 # @raycast.icon 🔌
 # @raycast.description End the program that listens on a port
 # @raycast.argument1 { "type": "text", "placeholder": "port, for example 3000" }
