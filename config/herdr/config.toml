@@ -1,0 +1,32 @@
+onboarding = false
+
+[ui]
+status_indicators = "symbols"
+
+[ui.sound]
+enabled = false
+
+[ui.toast]
+delivery = "system"
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+# Added to the defaults; prefix is ctrl+b
+[keys]
+next_agent = "prefix+a"
+previous_agent = "prefix+shift+a"
+remove_worktree = "prefix+shift+c"
+
+[[keys.command]]
+key = "prefix+d"
+type = "popup"
+command = "lazygit"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "prefix+m"
+type = "shell"
+command = "~/.config/agentic-mac/bin/main-project"
