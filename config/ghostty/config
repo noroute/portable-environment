@@ -1,0 +1,10 @@
+# All options: ghostty +show-config --default --docs
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+# Dark in both modes, to match herdr's theme
+theme = Catppuccin Mocha
+window-padding-x = 8
+window-padding-y = 8
+
+working-directory = home
+window-inherit-working-directory = false
