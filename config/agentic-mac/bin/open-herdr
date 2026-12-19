@@ -1,0 +1,8 @@
+#!/bin/bash
+# Open a terminal window with herdr. Bound to Hyper+Enter.
+set -euo pipefail
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
+
+# After herdr ends you are in a normal shell.
+open -na Ghostty --args -e /bin/zsh -lic 'herdr; exec zsh -l'
+if command -v aerospace >/dev/null; then aerospace workspace T || true; fi

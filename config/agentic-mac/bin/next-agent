@@ -1,0 +1,17 @@
+#!/bin/bash
+# Jump to the agent that needs you: first the ones that ask, then the ones that are done.
+# Press again for the next one. Bound to Hyper+A.
+set -euo pipefail
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
+
+agents=$(herdr agent list 2>/dev/null) || agents='{}'
+pane=$(jq -r '
+  (.result.agents // [])
+  | map(select(.agent_status == "blocked" or .agent_status == "done"))
+  | sort_by(.agent_status, .state_change_seq)   # "blocked" sorts before "done", oldest first
+  | (map(.focused == true) | index(true)) as $here
+  | if $here then .[$here + 1:] + .[:$here] else . end   # go on after the one you are looking at
+  | .[0].pane_id // empty' <<<"$agents")
+
+if [ -n "$pane" ]; then herdr agent focus "$pane" >/dev/null; fi
+"$(dirname "$0")/show-terminal"

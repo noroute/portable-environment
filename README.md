@@ -42,11 +42,25 @@ Emacs keybindings system-wide (`Library/KeyBindings`). `macos-defaults.sh` confi
 
 `disk-advisor` (linked to `~/.local/bin`) shows where disk space goes and suggests the five most effective cleanup actions with ready-to-run commands. At start it asks for your priorities: main goal (most space / safest / least effort), how far suggestions may go (regenerating caches → re-downloadable data → your own files), a target in GB, when something counts as unused, and which areas are off-limits. The scan runs while you answer. It covers app and package-manager caches, Homebrew, stale `node_modules`/`target`/venvs, Xcode and simulators, Docker/VMs, Ollama/LM Studio/Hugging Face models, unused apps, installers, old downloads, large files, iOS backups, media folders and deleted-user leftovers. It never deletes anything itself. Answers are remembered in `~/.local/state/disk-advisor/`; `disk-advisor --defaults` skips the questions, and `--help` lists flags for scripting. For complete numbers, give your terminal Full Disk Access, since app sandboxes in `~/Library/Containers` are otherwise unreadable.
 
+### Agents
+
+Several coding agents at once in [herdr](https://herdr.dev), adapted from [agentic-mac](https://github.com/lab129-ai/agentic-mac) (see `config/agentic-mac/VENDORED.md`).
+
+- `cr new <name> "task"` starts an agent with its own Git worktree, branch and ten ports (`$PORT`); `-c`, `-x` or `-a` picks Claude Code, Codex or Antigravity. The branch starts from what the main checkout has checked out.
+- `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
+- herdr keys (`config/herdr/config.toml`), after `Ctrl B`: `A` / `Shift A` next / previous agent, `D` lazygit, `M` main project, `Shift C` remove this worktree.
+- Shell: `lg` (lazygit), `y` (yazi, stays in the folder you quit in), `Ctrl R` (fzf history search).
+
 ### Raycast
 
 `raycast/` holds [Raycast script commands](https://github.com/raycast/script-commands). It is not symlinked by rcm; to use them, add the folder in Raycast under Settings → Extensions → Script Commands → Add Directories, then give a command a hotkey in its settings.
 
 - `connect-airpods.sh` connects the first paired Bluetooth device whose name contains "AirPods" (set `AIRPODS_ADDRESS` to pin one). It turns Bluetooth on if needed and retries up to three times. Requires `blueutil`.
+- `open-project.sh` opens a project in the editor and in herdr by part of its folder name. It searches `~/git`.
+- `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
+- `kill-port.sh` ends the program that listens on a port.
+
+Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper Enter` Open herdr, and letters for apps, such as `Hyper T` for the terminal.
 
 ### Homebrew packages
 

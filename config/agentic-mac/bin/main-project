@@ -1,0 +1,10 @@
+#!/bin/bash
+# From a worktree back to the main project. herdr only makes new worktrees from there.
+# Bound to Ctrl+B, M.
+set -euo pipefail
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
+id=$(herdr workspace list | jq -r --arg here "${HERDR_ACTIVE_WORKSPACE_ID:-$HERDR_WORKSPACE_ID}" '
+  .result.workspaces
+  | (.[] | select(.workspace_id == $here) | .worktree.repo_key) as $repo
+  | first(.[] | select(.worktree.repo_key == $repo and .worktree.is_linked_worktree == false) | .workspace_id) // empty')
+if [ -n "$id" ]; then herdr workspace focus "$id" >/dev/null; fi

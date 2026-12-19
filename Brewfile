@@ -12,6 +12,13 @@ brew "rcm"
 cargo "cship"
 cask "emacs-app"
 
+# Agents: herdr, and what cr, the dashboard and the herdr keys need
+brew "herdr"
+brew "lazygit"
+brew "uv"
+brew "gh"
+brew "yazi"
+
 # === Useful tools ===
 # Not direct dependencies, but part of the daily workflow
 
@@ -19,5 +26,8 @@ brew "age"
 brew "direnv"
 brew "ollama"
 brew "blueutil"
+brew "fd"
+brew "glow"
+brew "ripgrep"
 cask "1password-cli"
 cask "ghostty"

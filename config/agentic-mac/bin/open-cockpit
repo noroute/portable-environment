@@ -1,0 +1,15 @@
+#!/bin/bash
+# Show the cockpit. It has its own workspace in herdr. Bound to Hyper+D.
+set -euo pipefail
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
+here=$(cd "$(dirname "$0")" && pwd)
+
+"$here/show-herdr"
+id=$(herdr workspace list | jq -r 'first(.result.workspaces[] | select(.label == "cockpit") | .workspace_id) // empty')
+if [ -n "$id" ]; then
+  herdr workspace focus "$id" >/dev/null
+else
+  pane=$(herdr workspace create --label cockpit --cwd "$HOME" --focus | jq -r .result.root_pane.pane_id)
+  sleep 1                                            # the shell has to be ready
+  herdr pane run "$pane" "exec '$here/cr' hq" >/dev/null # exec: Q closes the workspace, too
+fi
