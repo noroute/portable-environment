@@ -16,7 +16,7 @@ The first commit of this folder holds the unchanged copies. Changes since then:
 The skill `claude/skills/herdr-at-work` (from `modules/agents/skill`) lacks the section on opening a
 file on an AeroSpace workspace. `agents/skills/herdr-at-work` links to it, for Codex and others.
 `config/ghostty/config` (from `modules/terminal/ghostty`) always uses the dark theme, to match herdr,
-keeps the title bar, and leaves Option alone, so it stays Alt on a US layout for the Emacs keys.
+and leaves Option alone, so it stays Alt on a US layout for the Emacs keys.
 
 Not taken: `setup.sh` (rcm does that job), Karabiner, the AeroSpace config and `show-window`.
 

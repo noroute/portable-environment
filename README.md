@@ -20,6 +20,10 @@ Portable minimal, opinionated dotfiles for Mac, managed with [rcm](https://githu
 ![Zsh starship prompt](img/zsh-starship.png)
 
 
+### Viewing files
+
+[bat](https://github.com/sharkdp/bat) — `cat` shows files with syntax colors (`command cat` is the original), `bat` adds line numbers, Git changes and paging.
+
 ### Directory navigation
 
 [Zoxide](https://github.com/ajeetdsouza/zoxide) — `z` to jump to frecent directories.
@@ -72,7 +76,7 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 
 ### Terminal
 
-[Ghostty](https://ghostty.org) (`config/ghostty/config`): JetBrains Mono Nerd Font, Catppuccin Mocha.
+[Ghostty](https://ghostty.org) (`config/ghostty/config`): JetBrains Mono Nerd Font, Catppuccin Mocha, no title bar.
 
 ### Raycast
 
@@ -83,7 +87,9 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 - `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
 - `kill-port.sh` ends the program that listens on a port.
 
-Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper G` My Pull Requests, `Hyper Enter` Open herdr, and letters for apps, such as `Hyper T` for the terminal.
+To open Raycast with `Cmd Space`, first turn off "Show Spotlight search" in System Settings → Keyboard → Keyboard Shortcuts → Spotlight. Then set `Cmd Space` as the Raycast hotkey in Raycast's settings.
+
+Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper G` My Pull Requests, `Hyper Enter` Open herdr, `Hyper V` Clipboard History, `Hyper Space` Search Menu Items, and letters for apps, such as `Hyper T` for the terminal.
 
 `My Pull Requests` comes from the [GitHub extension](https://www.raycast.com/raycast/github): install it from Raycast's Store and sign in when you first run the command.
 

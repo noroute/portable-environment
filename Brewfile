@@ -3,6 +3,7 @@
 
 # Shell & terminal environment
 brew "zsh"
+brew "git" # newer than the one from Apple
 brew "antidote"
 brew "fzf"
 brew "zoxide"
@@ -27,7 +28,9 @@ brew "terminal-notifier"
 brew "age"
 brew "direnv"
 brew "ollama"
+brew "bat"
 brew "blueutil"
+brew "btop"
 brew "fd"
 brew "git-delta"
 brew "glow"
