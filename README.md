@@ -98,7 +98,17 @@ git clone https://github.com/noroute/portable-environment.git ~/git/portable-env
 brew bundle --file="$HOME/git/portable-environment/Brewfile"
 ```
 
-Before linking, remove the hardcoded `[user]` and `[github]` sections from your checkout of [gitconfig](gitconfig). Put your own name, email and GitHub username in `~/.git_userdetails` using the same sections. The hardcoded values otherwise override that file. Also configure GitHub SSH access or remove the rule that rewrites GitHub HTTPS URLs to SSH.
+Before linking, put your name, email and GitHub username in `~/.git_userdetails`, which [gitconfig](gitconfig) includes:
+
+```ini
+[user]
+  name = Your Name
+  email = you@example.com
+[github]
+  user = your-github-username
+```
+
+Also configure GitHub SSH access or remove the rule that rewrites GitHub HTTPS URLs to SSH.
 
 ```sh
 # Load the repository's exclusions and zsh symlink rule on the first run

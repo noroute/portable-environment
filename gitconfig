@@ -1,15 +1,9 @@
 [include]
   path = ~/.git_userdetails	
 
-[user]
-	name = Florian Thiel
-	email = florian@upvest.co
 ##########
 # GitHub #
 ##########
-
-[github]
-  user = noroute
 
 [hub]
   protocol = https
