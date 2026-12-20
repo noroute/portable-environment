@@ -83,7 +83,11 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 - `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
 - `kill-port.sh` ends the program that listens on a port.
 
-Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper Enter` Open herdr, and letters for apps, such as `Hyper T` for the terminal.
+Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper G` My Pull Requests, `Hyper Enter` Open herdr, and letters for apps, such as `Hyper T` for the terminal.
+
+`My Pull Requests` comes from the [GitHub extension](https://www.raycast.com/raycast/github): install it from Raycast's Store and sign in when you first run the command.
+
+Extensions and hotkeys live in Raycast, not in this repo. To move them to another Mac, use Raycast's `Export Settings & Data` and `Import Settings & Data` commands.
 
 ### Homebrew packages
 
