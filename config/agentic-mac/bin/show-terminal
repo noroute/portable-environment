@@ -1,5 +1,13 @@
 #!/bin/bash
 # Bring the terminal to the front: its AeroSpace workspace, or just Ghostty without AeroSpace.
+# If herdr runs but no window shows it, open one.
 PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
 if command -v aerospace >/dev/null; then aerospace workspace T 2>/dev/null && exit 0; fi
+
+# A herdr window is a plain "herdr" with a terminal; the server has none
+herdr_window() { ps -axo tty=,command= | awk '$1 != "??" && $2 ~ /(^|\/)herdr$/ && (NF == 2 || $3 ~ /^--(session|remote)/ || ($3 == "session" && $4 == "attach")) { found = 1 } END { exit !found }'; }
+
+if herdr workspace list >/dev/null 2>&1 && ! herdr_window; then
+  exec "$(dirname "$0")/open-herdr"
+fi
 open -a Ghostty || true

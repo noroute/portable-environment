@@ -7,8 +7,8 @@
 
 The first commit of this folder holds the unchanged copies. Changes since then:
 
-- `show-terminal` (new): brings Ghostty to the front when AeroSpace is not installed. `next-agent`,
-  `cr` and `show-herdr` use it.
+- `show-terminal` (new): brings Ghostty to the front when AeroSpace is not installed, and opens a
+  herdr window if herdr runs without one. `next-agent`, `cr` and `show-herdr` use it.
 - `open-project`: looks in `$AGENTIC_PROJECTS`, default `~/git`, instead of a `projects` file; only
   direct subfolders, so `kindle` finds `kindle-dashboard` and not `kindle-dashboard/kindle`; reuses
   a herdr workspace that has a pane in the folder, whatever its label.

@@ -48,7 +48,15 @@ Aliases (via oh-my-zsh git plugin), global gitignore, diffs with [delta](https:/
 
 Several coding agents at once in [herdr](https://herdr.dev), adapted from [agentic-mac](https://github.com/lab129-ai/agentic-mac) (see `config/agentic-mac/VENDORED.md`).
 
-Install at least one agent CLI separately (`claude`, `codex` or `agy`). Start `herdr`, then run `cr new` inside a Git repository with at least one commit.
+Install at least one agent CLI separately (`claude`, `codex` or `agy`) and start it once. Then install herdr's hooks for each one you use, so herdr can restore its sessions. They change the agent's own settings, so they are not part of this repo; `herdr integration status` shows what is installed.
+
+```sh
+herdr integration install claude
+herdr integration install codex
+herdr integration install antigravity-cli # agy
+```
+
+Start `herdr`, then run `cr new` inside a Git repository with at least one commit.
 
 - `cr new -x login-form "Build the login form"` starts Codex with its own Git worktree, branch and ten ports starting at `$PORT`. Use `-c` for Claude Code or `-a` for Antigravity. The branch starts from what the main checkout has checked out.
 - `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
