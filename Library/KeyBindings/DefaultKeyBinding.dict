@@ -8,9 +8,4 @@
  /* add some missing emacs features */
   "~<" = "moveToBeginningOfDocument:";
   "~>" = "moveToEndOfDocument:";
-  "~v" = "pageUp:";
-  "^v" = "pageDown:";
-  "^/" = "undo:";
-  "~/" = "complete:";
-  "^j" = "insertNewline:";
 }
