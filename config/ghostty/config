@@ -5,6 +5,8 @@ font-size = 14
 theme = Catppuccin Mocha
 window-padding-x = 8
 window-padding-y = 8
+# No title bar: move and resize windows with Rectangle
+macos-titlebar-style = hidden
 
 working-directory = home
 window-inherit-working-directory = false
