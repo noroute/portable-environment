@@ -38,7 +38,7 @@ Aliases (via oh-my-zsh git plugin), global gitignore, diffs with [delta](https:/
 
 ### macOS
 
-[Optional Emacs keybindings](#install-macos-keybindings) work in apps that use the macOS text system and honor custom bindings. Apps with their own keyboard handling may ignore them.
+[Optional Emacs keybindings](#install-macos-keybindings) move by word (Option-F, Option-B), delete the next word (Option-D) and jump to the start or end of the document (Option-<, Option->). They replace the special characters on those keys and work in apps that use the macOS text system and honor custom bindings. Apps with their own keyboard handling may ignore them.
 
 [`macos-defaults.sh`](macos-defaults.sh) configures standard function keys, fast key repeat, list-view Finder, tap-to-click, auto-hiding Dock, a screen saver hot corner and an immediate lock-screen password.
 
@@ -127,7 +127,7 @@ ln -s "$HOME/git/portable-environment/Library/KeyBindings/DefaultKeyBinding.dict
   "$HOME/Library/KeyBindings/"
 ```
 
-Quit and reopen TextEdit, type a few words, place the cursor at the start and press Option-F. The cursor should move to the end of the first word. On macOS 27.0.1, AppKit loaded the symlink and recognized Option-F but rejected the dictionary’s Control-/ binding for `undo:`. Use Command-Z for undo.
+Quit and reopen TextEdit, type a few words, place the cursor at the start and press Option-F. The cursor should move to the end of the first word.
 
 ### Apply macOS preferences
 
