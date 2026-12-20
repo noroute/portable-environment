@@ -26,7 +26,7 @@ Portable minimal, opinionated dotfiles for Mac, managed with [rcm](https://githu
 
 ### Editors
 
-[Spacemacs](https://www.spacemacs.org/) configuration. Shell aliases: `et` (terminal) and `e` (GUI Emacs.app).
+[Spacemacs](https://www.spacemacs.org/) configuration. With an Emacs server running, `et` opens a new client frame (`emacsclient -c`). Use `emacsclient -t` for a terminal frame. `e` opens Emacs.app.
 
 ### Terminal multiplexer
 
@@ -46,7 +46,9 @@ Emacs keybindings system-wide (`Library/KeyBindings`). `macos-defaults.sh` confi
 
 Several coding agents at once in [herdr](https://herdr.dev), adapted from [agentic-mac](https://github.com/lab129-ai/agentic-mac) (see `config/agentic-mac/VENDORED.md`).
 
-- `cr new <name> "task"` starts an agent with its own Git worktree, branch and ten ports (`$PORT`); `-c`, `-x` or `-a` picks Claude Code, Codex or Antigravity. The branch starts from what the main checkout has checked out.
+Install at least one agent CLI separately (`claude`, `codex` or `agy`). Start `herdr`, then run `cr new` inside a Git repository with at least one commit.
+
+- `cr new -x login-form "Build the login form"` starts Codex with its own Git worktree, branch and ten ports starting at `$PORT`. Use `-c` for Claude Code or `-a` for Antigravity. The branch starts from what the main checkout has checked out.
 - `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
 - herdr keys (`config/herdr/config.toml`), after `Ctrl B`: `A` / `Shift A` next / previous agent, `D` lazygit, `M` main project, `Shift C` remove this worktree.
 - Shell: `lg` (lazygit), `y` (yazi, stays in the folder you quit in), `Ctrl R` (fzf history search).
@@ -61,7 +63,7 @@ Several coding agents at once in [herdr](https://herdr.dev), adapted from [agent
 `raycast/` holds [Raycast script commands](https://github.com/raycast/script-commands). It is not symlinked by rcm; to use them, add the folder in Raycast under Settings → Extensions → Script Commands → Add Directories, then give a command a hotkey in its settings.
 
 - `connect-airpods.sh` connects the first paired Bluetooth device whose name contains "AirPods" (set `AIRPODS_ADDRESS` to pin one). It turns Bluetooth on if needed and retries up to three times. Requires `blueutil`.
-- `open-project.sh` opens a project in the editor and in herdr by part of its folder name. It searches `~/git`.
+- `open-project.sh` searches `~/git` by part of a folder name and opens the project in herdr. To also open it in an editor, install Zed, Visual Studio Code or Cursor separately. The script tries them in that order.
 - `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
 - `kill-port.sh` ends the program that listens on a port.
 
@@ -86,24 +88,31 @@ macOS notification hooks (`claude/notify.sh`) fire on Stop and PermissionRequest
 brew install rcm
 
 # Clone this repo
-git clone <repo-url> ~/git/portable-environment
+git clone https://github.com/noroute/portable-environment.git ~/git/portable-environment
 
 # Install Homebrew packages
 brew bundle --file=~/git/portable-environment/Brewfile
+```
 
-# Link all dotfiles
-rcup -d ~/git/portable-environment
+Before linking, remove the hardcoded `[user]` and `[github]` sections from your checkout of [gitconfig](gitconfig). Put your own name, email and GitHub username in `~/.git_userdetails` using the same sections. The hardcoded values otherwise override that file. Also configure GitHub SSH access or remove the rule that rewrites GitHub HTTPS URLs to SSH.
+
+```sh
+# Load the repository's exclusions and zsh symlink rule on the first run
+RCRC="$HOME/git/portable-environment/rcrc" rcup
 
 # Apply macOS system preferences (keyboard, trackpad, Finder, Dock, etc.)
 bash ~/git/portable-environment/macos-defaults.sh
 ```
 
-For Claude Code config, remove any existing files before running `rcup` so rcm can place its symlinks:
+### Claude Code settings
+
+After `rcup`, run the installer below. Rerun it when [shared settings](claude/settings.json) change. If `~/.claude/settings.json` is a symlink, the installer stops. Back up its contents and replace the link with a regular local copy before retrying.
 
 ```sh
-rm -f ~/.claude/settings.json
-rcup -d ~/git/portable-environment
+bash ~/git/portable-environment/scripts/install-claude.sh
 ```
+
+The installer uses `jq` to replace `statusLine` and refresh the `Stop` and `PermissionRequest` notification hooks. It preserves unrelated hooks and other local settings. Before replacing an existing file, it saves a private backup beside it as `settings.json.backup.*`. Invalid JSON leaves the original untouched.
 
 ## Attribution
 

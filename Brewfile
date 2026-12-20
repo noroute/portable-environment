@@ -9,6 +9,7 @@ brew "zoxide"
 brew "starship"
 brew "tmux"
 brew "rcm"
+brew "jq"
 cargo "cship"
 cask "emacs-app"
 
