@@ -12,8 +12,13 @@
 # General #
 ###########
 
+[init]
+  defaultBranch = main
+
 [push]
   default = simple
+  # The first push of a new branch needs no -u
+  autoSetupRemote = true
 
 [pull]
   rebase = true
