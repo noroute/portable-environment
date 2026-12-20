@@ -26,7 +26,7 @@ Portable minimal, opinionated dotfiles for Mac, managed with [rcm](https://githu
 
 ### Editors
 
-[Spacemacs](https://www.spacemacs.org/) configuration. With an Emacs server running, `et` opens a new client frame (`emacsclient -c`). Use `emacsclient -t` for a terminal frame. `e` opens Emacs.app.
+[Spacemacs configuration](spacemacs) requires a [separate installation](#install-spacemacs). With an Emacs server running, `et` opens a new client frame (`emacsclient -c`). Use `emacsclient -t` for a terminal frame. `e` opens Emacs.app.
 
 ### Terminal multiplexer
 
@@ -38,7 +38,9 @@ Aliases (via oh-my-zsh git plugin), global gitignore, diffs with [delta](https:/
 
 ### macOS
 
-Emacs keybindings system-wide (`Library/KeyBindings`). `macos-defaults.sh` configures system preferences: standard function keys, fast key repeat, list-view Finder, tap-to-click, auto-hiding Dock, screen saver hot corner, and immediate lock-screen password.
+[Optional Emacs keybindings](#install-macos-keybindings) work in apps that use the macOS text system and honor custom bindings. Apps with their own keyboard handling may ignore them.
+
+[`macos-defaults.sh`](macos-defaults.sh) configures standard function keys, fast key repeat, list-view Finder, tap-to-click, auto-hiding Dock, a screen saver hot corner and an immediate lock-screen password.
 
 `disk-advisor` (linked to `~/.local/bin`) shows where disk space goes and suggests the five most effective cleanup actions with ready-to-run commands. At start it asks for your priorities: main goal (most space / safest / least effort), how far suggestions may go (regenerating caches → re-downloadable data → your own files), a target in GB, when something counts as unused, and which areas are off-limits. The scan runs while you answer. It covers app and package-manager caches, Homebrew, stale `node_modules`/`target`/venvs, Xcode and simulators, Docker/VMs, Ollama/LM Studio/Hugging Face models, unused apps, installers, old downloads, large files, iOS backups, media folders and deleted-user leftovers. It never deletes anything itself. Answers are remembered in `~/.local/state/disk-advisor/`; `disk-advisor --defaults` skips the questions, and `--help` lists flags for scripting. For complete numbers, give your terminal Full Disk Access, since app sandboxes in `~/Library/Containers` are otherwise unreadable.
 
@@ -83,6 +85,8 @@ macOS notification hooks (`claude/notify.sh`) fire on Stop and PermissionRequest
 
 ## Setup
 
+These steps assume [Homebrew](https://brew.sh/) is installed at `/opt/homebrew`, the path used by the [zsh configuration](config/zsh/.zshrc).
+
 ```sh
 # Install rcm
 brew install rcm
@@ -91,7 +95,7 @@ brew install rcm
 git clone https://github.com/noroute/portable-environment.git ~/git/portable-environment
 
 # Install Homebrew packages
-brew bundle --file=~/git/portable-environment/Brewfile
+brew bundle --file="$HOME/git/portable-environment/Brewfile"
 ```
 
 Before linking, remove the hardcoded `[user]` and `[github]` sections from your checkout of [gitconfig](gitconfig). Put your own name, email and GitHub username in `~/.git_userdetails` using the same sections. The hardcoded values otherwise override that file. Also configure GitHub SSH access or remove the rule that rewrites GitHub HTTPS URLs to SSH.
@@ -99,10 +103,40 @@ Before linking, remove the hardcoded `[user]` and `[github]` sections from your 
 ```sh
 # Load the repository's exclusions and zsh symlink rule on the first run
 RCRC="$HOME/git/portable-environment/rcrc" rcup
+```
 
-# Apply macOS system preferences (keyboard, trackpad, Finder, Dock, etc.)
+Open a new login shell to load the configuration.
+
+### Install macOS keybindings
+
+[`rcrc`](rcrc) excludes `Library`. To install the [binding dictionary](Library/KeyBindings/DefaultKeyBinding.dict) for your account, link it at [Apple’s documented path](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/TextDefaultsBindings/TextDefaultsBindings.html). If you already have a dictionary, merge the entries you want into it instead. The commands below leave an existing file or symlink alone.
+
+```sh
+mkdir -p "$HOME/Library/KeyBindings"
+ln -s "$HOME/git/portable-environment/Library/KeyBindings/DefaultKeyBinding.dict" \
+  "$HOME/Library/KeyBindings/"
+```
+
+Quit and reopen TextEdit, type a few words, place the cursor at the start and press Option-F. The cursor should move to the end of the first word. On macOS 27.0.1, AppKit loaded the symlink and recognized Option-F but rejected the dictionary’s Control-/ binding for `undo:`. Use Command-Z for undo.
+
+### Apply macOS preferences
+
+Review [the script](macos-defaults.sh) before running it. It restarts Finder and the Dock. Log out and back in afterward for all changes to take effect.
+
+```sh
 bash ~/git/portable-environment/macos-defaults.sh
 ```
+
+### Install Spacemacs
+
+The [Brewfile](Brewfile) installs Emacs and `rcup` links `~/.spacemacs`. On a fresh Emacs setup, install Spacemacs itself before launching Emacs for the first time. If you already have an Emacs configuration, follow the [upstream installation instructions](https://github.com/syl20bnr/spacemacs#install) to preserve it.
+
+```sh
+git clone https://github.com/syl20bnr/spacemacs.git "$HOME/.emacs.d"
+open -a Emacs.app
+```
+
+Let Spacemacs finish installing packages. If `et` cannot connect, run `M-x server-start` in Emacs.
 
 ### Claude Code settings
 
