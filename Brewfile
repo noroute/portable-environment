@@ -19,6 +19,7 @@ brew "lazygit"
 brew "uv"
 brew "gh"
 brew "yazi"
+brew "terminal-notifier"
 
 # === Useful tools ===
 # Not direct dependencies, but part of the daily workflow
