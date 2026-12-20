@@ -80,11 +80,16 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 
 ### Browser
 
-[Brave](https://brave.com), set up for the keyboard. Install it yourself; it is not in the Brewfile, because it may come from different sources on different machines. Then, once per Mac:
+[Brave](https://brave.com), set up for the keyboard with Arc's keys where Brave allows it. Install it yourself; it is not in the Brewfile, because it may come from different sources on different machines. Then, once per Mac:
 
-- `brave://settings/system/shortcuts`: give **Copy URL** `Cmd Shift C` (remove that key from **Inspect** first), **Commander** `Cmd K` (its default is `Cmd Shift P`; `:>` in the address bar also opens it), and **New Split View** a free key. Brave warns about conflicts. Chrome's `Cmd Option N` opens a Tor window in Brave.
-- Settings: turn on "Cycle through the most recently used tabs with Ctrl-Tab". Hold `Ctrl` and press `Tab` repeatedly.
-- [Vimium](https://github.com/philc/vimium) from the Chrome Web Store: `f` labels links and buttons so you can open them by typing, `T` searches open tabs, `^` goes to the previous tab, `yy` copies the URL. Exclude pages with their own keys, such as Gmail, in its options.
+- `brave://settings/system/shortcuts`:
+  - **Commander** `Cmd K`, Brave's command palette. Its default is `Cmd Shift P`; `:>` in the address bar also opens it.
+  - **New Split View** `Ctrl Shift +`, as in Arc. It splits the current tab with one you pick.
+  - **Copy URL** `Cmd Shift C`. Remove that key from **Inspect** first.
+
+  Brave warns about conflicts. Chrome's `Cmd Option N` opens a Tor window in Brave.
+- Settings: turn on "Cycle through the most recently used tabs with Ctrl-Tab". Hold `Ctrl` and press `Tab` repeatedly to go back through recent tabs.
+- Experimental: [Vimium](https://github.com/philc/vimium) from the Chrome Web Store. `f` labels links and buttons so you can open them by typing, `T` searches open tabs, `^` goes to the previous tab, `yy` copies the URL. Exclude pages with their own keys, such as Gmail, in its options.
 
 ### Raycast
 
