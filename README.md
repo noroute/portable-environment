@@ -78,6 +78,14 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 
 [Ghostty](https://ghostty.org) (`config/ghostty/config`): JetBrains Mono Nerd Font, Catppuccin Mocha, no title bar.
 
+### Browser
+
+[Brave](https://brave.com), set up for the keyboard. Install it yourself; it is not in the Brewfile, because it may come from different sources on different machines. Then, once per Mac:
+
+- `brave://settings/system/shortcuts`: give **Copy URL** `Cmd Shift C` (remove that key from **Inspect** first), **Commander** `Cmd K` (its default is `Cmd Shift P`; `:>` in the address bar also opens it), and **New Split View** a free key. Brave warns about conflicts. Chrome's `Cmd Option N` opens a Tor window in Brave.
+- Settings: turn on "Cycle through the most recently used tabs with Ctrl-Tab". Hold `Ctrl` and press `Tab` repeatedly.
+- [Vimium](https://github.com/philc/vimium) from the Chrome Web Store: `f` labels links and buttons so you can open them by typing, `T` searches open tabs, `^` goes to the previous tab, `yy` copies the URL. Exclude pages with their own keys, such as Gmail, in its options.
+
 ### Raycast
 
 `raycast/` holds [Raycast script commands](https://github.com/raycast/script-commands). It is not symlinked by rcm; to use them, add the folder in Raycast under Settings → Extensions → Script Commands → Add Directories, then give a command a hotkey in its settings.
@@ -86,10 +94,11 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 - `open-project.sh` searches `~/git` by part of a folder name and opens the project in herdr. To also open it in an editor, install Zed, Visual Studio Code or Cursor separately. The script tries them in that order.
 - `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
 - `kill-port.sh` ends the program that listens on a port.
+- `open-gmail.sh` and `open-calendar.sh` switch to Gmail or Google Calendar in Brave, or open it in a new tab. They use `browser-tab` (linked to `~/.local/bin`). The first time, macOS asks whether Raycast may control Brave.
 
 To open Raycast with `Cmd Space`, first turn off "Show Spotlight search" in System Settings → Keyboard → Keyboard Shortcuts → Spotlight. Then set `Cmd Space` as the Raycast hotkey in Raycast's settings.
 
-Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper G` My Pull Requests, `Hyper Enter` Open herdr, `Hyper V` Clipboard History, `Hyper Space` Search Menu Items, and letters for apps, such as `Hyper T` for the terminal.
+Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard → Hyper Key, including Shift; no Karabiner needed): `Hyper A` Next Agent, `Hyper D` Agent Dashboard, `Hyper O` Open Project, `Hyper G` My Pull Requests, `Hyper Enter` Open herdr, `Hyper V` Clipboard History, `Hyper Space` Search Menu Items, `Hyper M` Open Gmail, `Hyper K` Open Google Calendar, and letters for apps, such as `Hyper T` for the terminal.
 
 `My Pull Requests` comes from the [GitHub extension](https://www.raycast.com/raycast/github): install it from Raycast's Store and sign in when you first run the command.
 
