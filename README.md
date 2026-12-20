@@ -89,7 +89,7 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 
   Brave warns about conflicts. Chrome's `Cmd Option N` opens a Tor window in Brave.
 - Settings: turn on "Cycle through the most recently used tabs with Ctrl-Tab". Hold `Ctrl` and press `Tab` repeatedly to go back through recent tabs.
-- Experimental: [Vimium](https://github.com/philc/vimium) from the Chrome Web Store. `f` labels links and buttons so you can open them by typing, `T` searches open tabs, `^` goes to the previous tab, `yy` copies the URL. Exclude pages with their own keys, such as Gmail, in its options.
+- [Vimium](https://github.com/philc/vimium) from the Chrome Web Store. `f` labels links and buttons so you can open them by typing, `T` searches open tabs, `^` goes to the previous tab, `yy` copies the URL. Exclude pages with their own keys, such as Gmail, in its options.
 
 ### Raycast
 
