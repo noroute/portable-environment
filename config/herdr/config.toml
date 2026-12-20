@@ -7,8 +7,9 @@ status_indicators = "symbols"
 enabled = false
 
 [ui.toast]
-# Ghostty shows them; "system" would show them as Script Editor
-delivery = "terminal"
+# Through terminal-notifier, so a click opens the terminal. Not "terminal": Ghostty hides them
+# while its window is focused, also for agents in another workspace
+delivery = "system"
 
 [theme]
 name = "catppuccin"
