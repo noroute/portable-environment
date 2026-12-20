@@ -61,6 +61,7 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 - `cr new -x login-form "Build the login form"` starts Codex with its own Git worktree, branch and ten ports starting at `$PORT`. Use `-c` for Claude Code or `-a` for Antigravity. The branch starts from what the main checkout has checked out.
 - `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
 - herdr keys (`config/herdr/config.toml`), after `Ctrl B`: `A` / `Shift A` next / previous agent, `D` lazygit, `M` main project, `Shift C` remove this worktree.
+- Notifications: Ghostty shows them when an agent finishes or needs you. Allow them when macOS asks.
 - Shell: `lg` (lazygit), `y` (yazi, stays in the folder you quit in), `Ctrl R` (fzf history search).
 - The skill `herdr-at-work` lets agents show a document in a pane beside them or start a second agent, for example as a reviewer.
 
@@ -88,7 +89,7 @@ Suggested hotkeys, with Raycast's Hyper Key on Caps Lock (Settings → Keyboard 
 Custom settings and [Starship](https://starship.rs/) integration via [cship](https://cship.dev/) (`claude/`).
 ![cship starship pass-through](img/claude-cship.png)
 
-macOS notification hooks (`claude/notify.sh`) fire on Stop and PermissionRequest events: shows the tool name when approval is needed, detects whether the final assistant message is a question and notifies accordingly ("Question / decision needed" vs "Task complete"), and includes the tmux session/window as subtitle for context.
+Notifications come from [herdr](#agents), not from Claude Code hooks: when an agent in the background finishes or needs you. There are none for Claude Code outside herdr, or while no herdr window is open.
 
 
 ## Setup
@@ -164,7 +165,7 @@ After `rcup`, run the installer below. Rerun it when [shared settings](claude/se
 bash ~/git/portable-environment/scripts/install-claude.sh
 ```
 
-The installer uses `jq` to replace `statusLine` and refresh the `Stop` and `PermissionRequest` notification hooks. It preserves unrelated hooks and other local settings. Before replacing an existing file, it saves a private backup beside it as `settings.json.backup.*`. Invalid JSON leaves the original untouched.
+The installer uses `jq` to replace `statusLine` and remove the notification hooks (`~/.claude/notify.sh`) that earlier versions added. It preserves unrelated hooks and other local settings. Before replacing an existing file, it saves a private backup beside it as `settings.json.backup.*`. Invalid JSON leaves the original untouched.
 
 ## Attribution
 

@@ -22,45 +22,34 @@ jq -e -n --slurpfile shared "$shared" --slurpfile current "$input" \
     if length == 1 and (.[0] | type) == "object" then .[0]
     else error("Expected one JSON object per settings file") end;
 
-  # Keep retired command names here when a managed hook changes.
-  def managed:
+  # Hooks that earlier versions installed. herdr notifies now.
+  def retired:
     .type == "command" and
     (.command == "~/.claude/notify.sh stop" or
      .command == "~/.claude/notify.sh permission");
 
-  def merge_event($incoming):
-    if type != "array" or ($incoming | type) != "array"
-    then error("Expected hook arrays") else . end
+  def without_retired:
+    if type != "array" then error("Expected hook arrays") else . end
     | map(
         if (.hooks | type) != "array" then error("Expected a hook group")
-        elif any(.hooks[]; managed) then
-          .hooks |= map(select(managed | not)) | select(.hooks != [])
+        elif any(.hooks[]; retired) then
+          .hooks |= map(select(retired | not)) | select(.hooks != [])
         else . end
-      ) + $incoming;
+      );
 
   ($shared | single_object) as $repo
-  | if ($repo.statusLine.command | type) != "string" or
-       ($repo.hooks | type) != "object"
+  | if ($repo.statusLine.command | type) != "string"
     then error("Invalid shared settings") else . end
   | (if $input == "/dev/null" then {} else $current | single_object end)
   | .statusLine = $repo.statusLine
   | if has("hooks") and (.hooks | type) != "object"
     then error("Expected a hooks object") else . end
-  | ["Stop", "PermissionRequest"] as $events
-  | if ($repo.hooks | keys) - $events != [] then
-      error("Unexpected shared hook event")
-    else . end
-  | reduce $events[] as $event (.;
-      (({Stop: [], PermissionRequest: []} + $repo.hooks)[$event]) as $incoming
-      | if ($incoming | type) != "array" or
-           any($incoming[]; (.hooks | type) != "array" or
-               any(.hooks[]; managed | not))
-        then error("Update managed commands before adding new shared hooks") else . end
-      | if (.hooks | has($event)) then
-          .hooks[$event] |= merge_event($incoming)
-      elif $incoming != [] then .hooks[$event] = $incoming
-      else . end
-      | if .hooks[$event] == [] then del(.hooks[$event]) else . end)
+  | reduce ("Stop", "PermissionRequest") as $event (.;
+      if (.hooks // {} | has($event)) then
+        .hooks[$event] |= without_retired
+        | if .hooks[$event] == [] then del(.hooks[$event]) else . end
+      else . end)
+  | if .hooks == {} then del(.hooks) else . end
 ' > "$tmp"
 
 if [[ -f "$target" ]]; then

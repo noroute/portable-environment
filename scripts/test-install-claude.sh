@@ -27,7 +27,8 @@ cat > "$target" <<'JSON'
     "Stop":[{"matcher":"local","hooks":[
       {"type":"command","command":"~/.claude/notify.sh stop"},
       {"type":"command","command":"~/.claude/notify.sh stop extra"}
-    ]}]
+    ]}],
+    "PermissionRequest":[{"hooks":[{"type":"command","command":"~/.claude/notify.sh permission"}]}]
   }
 }
 JSON
@@ -39,18 +40,16 @@ jq -e --slurpfile repo claude/settings.json '
   .hooks.Other[0].hooks[0].command == "other" and
   .hooks.Stop[0].matcher == "local" and
   .hooks.Stop[0].hooks == [{"type":"command","command":"~/.claude/notify.sh stop extra"}] and
-  .hooks.Stop[1:] == $repo[0].hooks.Stop and
-  .hooks.PermissionRequest == $repo[0].hooks.PermissionRequest
+  (.hooks.Stop | length) == 1 and (.hooks | has("PermissionRequest") | not)
 ' "$target" >/dev/null
 cp "$target" "$sandbox/merged"
 install_settings
 cmp "$target" "$sandbox/merged"
 
 shared="$sandbox/claude/settings.json"
-jq '.statusLine.command="updated" | .hooks.Stop[0].hooks[0].timeout=5 | del(.hooks.PermissionRequest)' claude/settings.json > "$shared"
+jq '.statusLine.command="updated"' claude/settings.json > "$shared"
 install_settings
-jq -e '.statusLine.command=="updated" and (.hooks.Stop|length)==2 and
-       .hooks.Stop[1].hooks[0].timeout==5 and (.hooks|has("PermissionRequest")|not)' "$target" >/dev/null
+jq -e '.statusLine.command=="updated" and (.hooks.Stop|length)==1' "$target" >/dev/null
 cp "$target" "$sandbox/merged"
 echo '{' > "$shared"
 expect_failure

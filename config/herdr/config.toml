@@ -7,7 +7,8 @@ status_indicators = "symbols"
 enabled = false
 
 [ui.toast]
-delivery = "system"
+# Ghostty shows them; "system" would show them as Script Editor
+delivery = "terminal"
 
 [theme]
 name = "catppuccin"
