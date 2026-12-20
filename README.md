@@ -61,7 +61,12 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 - `cr new -x login-form "Build the login form"` starts Codex with its own Git worktree, branch and ten ports starting at `$PORT`. Use `-c` for Claude Code or `-a` for Antigravity. The branch starts from what the main checkout has checked out.
 - `cr hq` is the dashboard, `cr ls` the same as a list, `cr go [name]` jumps to an agent, `cr clean` removes merged worktrees and asks for each one.
 - herdr keys (`config/herdr/config.toml`), after `Ctrl B`: `A` / `Shift A` next / previous agent, `D` lazygit, `M` main project, `Shift C` remove this worktree.
-- Notifications: herdr shows them through `terminal-notifier` when an agent finishes or needs you. Allow them when macOS asks; a click opens the terminal.
+- Notifications: herdr shows them through `terminal-notifier` when an agent finishes or needs you. A click opens the terminal. Once per Mac, run this and allow notifications when macOS asks, otherwise `terminal-notifier` is refused. `terminal-notifier -diagnose` shows what is wrong; a macOS update can make the step necessary again.
+
+  ```sh
+  open -n "$(brew --prefix terminal-notifier)/terminal-notifier.app" --args -message "Test"
+  ```
+
 - Shell: `lg` (lazygit), `y` (yazi, stays in the folder you quit in), `Ctrl R` (fzf history search).
 - The skill `herdr-at-work` lets agents show a document in a pane beside them or start a second agent, for example as a reviewer.
 
