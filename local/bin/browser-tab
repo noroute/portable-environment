@@ -1,0 +1,29 @@
+#!/bin/bash
+# browser-tab URL: switch to the first Brave tab whose address starts with URL, or open URL in a new tab.
+#   browser-tab https://mail.google.com/
+# Brave asks once whether the calling app may control it.
+set -euo pipefail
+url=${1:?which URL?}
+
+/usr/bin/osascript - "$url" <<'APPLESCRIPT'
+on run argv
+  set wanted to item 1 of argv
+  tell application "Brave Browser"
+    repeat with w in windows
+      set i to 0
+      repeat with t in tabs of w
+        set i to i + 1
+        if (URL of t) starts with wanted then
+          set active tab index of w to i
+          set index of w to 1
+          activate
+          return
+        end if
+      end repeat
+    end repeat
+    if (count of windows) is 0 then make new window
+    tell front window to make new tab with properties {URL:wanted}
+    activate
+  end tell
+end run
+APPLESCRIPT
