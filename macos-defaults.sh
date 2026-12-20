@@ -40,6 +40,10 @@ defaults write com.apple.screensaver askForPasswordDelay -int 0
 defaults write com.apple.dock wvous-bl-corner -int 5
 defaults write com.apple.dock wvous-bl-modifier -int 0
 
+# 9. Rectangle: check for updates and install them by itself (brew upgrade skips it)
+defaults write com.knollsoft.Rectangle SUEnableAutomaticChecks -bool true
+defaults write com.knollsoft.Rectangle SUAutomaticallyUpdate -bool true
+
 # Restart affected apps
 killall Finder 2>/dev/null
 killall Dock 2>/dev/null
