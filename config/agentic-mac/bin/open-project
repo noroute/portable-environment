@@ -3,18 +3,34 @@
 set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:$PATH"
 query=${1:?which project?}
-root=${AGENTIC_PROJECTS:-$HOME/git}
 
-# The exact name wins, then the shortest name that contains what you typed.
-if [ -d "$root/$query" ]; then
-  dir="$root/$query"
-else
-  dir=$(find "$root" -mindepth 1 -maxdepth 1 -type d ! -name '.*' |
-    awk -F/ -v q="$query" 'index(tolower($NF), tolower(q)) { print length($NF) "\t" $0 }' |
-    sort -n | head -n 1 | cut -f2-)
+# Folders that hold projects: $AGENTIC_PROJECTS (colon-separated), else one per line in
+# ~/.config/agentic-mac/roots (Raycast does not see shell variables), else ~/git.
+roots=()
+if [ -n "${AGENTIC_PROJECTS:-}" ]; then
+  IFS=: read -r -a roots <<<"$AGENTIC_PROJECTS"
+elif [ -f "$HOME/.config/agentic-mac/roots" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case $line in '' | '#'*) continue ;; esac
+    roots+=("${line/#\~/$HOME}")
+  done <"$HOME/.config/agentic-mac/roots"
+fi
+[ ${#roots[@]} -gt 0 ] || roots=("$HOME/git")
+existing=()
+for r in "${roots[@]}"; do [ -d "$r" ] && existing+=("$r"); done
+
+# The exact name wins, earlier roots first, then the shortest name that contains what you typed.
+dir=
+for r in "${existing[@]}"; do
+  if [ -d "$r/$query" ]; then dir="$r/$query"; break; fi
+done
+if [ -z "$dir" ] && [ ${#existing[@]} -gt 0 ]; then
+  dir=$(find "${existing[@]}" -mindepth 1 -maxdepth 1 -type d ! -name '.*' |
+    awk -F/ -v q="$query" 'index(tolower($NF), tolower(q)) { print length($NF) "\t" NR "\t" $0 }' |
+    sort -n -k1,1 -k2,2 | head -n 1 | cut -f3-)
 fi
 if [ -z "$dir" ]; then
-  echo "No project with \"$query\" in $root"
+  echo "No project with \"$query\" in ${roots[*]}"
   exit 1
 fi
 name=$(basename "$dir")
