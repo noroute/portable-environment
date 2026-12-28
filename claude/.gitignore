@@ -7,3 +7,6 @@
 !skills/
 !skills/herdr-at-work/
 !skills/herdr-at-work/**
+!hooks/
+!hooks/**
+__pycache__/
