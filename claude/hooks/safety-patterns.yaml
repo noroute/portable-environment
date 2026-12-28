@@ -1,0 +1,138 @@
+# Safety patterns — loaded by safety-check.py
+# Fields: name, match (regex), flags, message, severity (block|warn), builtin, requires, requires_flags
+
+# ── Destructive file operations ──
+
+- name: rm-recursive-force
+  builtin: rm_recursive_force
+  message: "Destructive delete blocked: rm with recursive+force"
+  severity: block
+
+- name: rm-recursive
+  match: '\brm\s+(?:-[^\s]*[rR][^\s]*|--recursive)\b'
+  message: "Recursive rm blocked. Use targeted operations instead."
+  severity: block
+
+# ── Destructive SQL ──
+
+- name: drop-table
+  match: '\bDROP\s+TABLE\b'
+  flags: i
+  message: "Destructive SQL blocked: DROP TABLE"
+  severity: block
+
+- name: drop-database
+  match: '\bDROP\s+DATABASE\b'
+  flags: i
+  message: "Destructive SQL blocked: DROP DATABASE"
+  severity: block
+
+- name: drop-schema
+  match: '\bDROP\s+SCHEMA\b'
+  flags: i
+  message: "Destructive SQL blocked: DROP SCHEMA"
+  severity: block
+
+- name: alter-table-drop
+  match: '\bALTER\s+TABLE\b.*\bDROP\b'
+  flags: i
+  message: "Destructive DDL blocked: ALTER TABLE ... DROP"
+  severity: block
+
+- name: delete-from
+  match: '\bDELETE\s+FROM\b'
+  flags: i
+  message: "Destructive SQL blocked: DELETE FROM"
+  severity: block
+
+- name: truncate
+  match: '\bTRUNCATE\b'
+  flags: i
+  message: "Destructive SQL blocked: TRUNCATE"
+  severity: block
+
+# ── Destructive git ──
+
+- name: git-force-push
+  match: '\bgit\s+push\b.*(?:--force(?!-with-lease)\b|-(?=[a-zA-Z]*f)[a-zA-Z]*f\b)'
+  message: "Destructive git blocked: force push. Use --force-with-lease if needed."
+  severity: block
+
+- name: git-reset-hard
+  match: '\bgit\s+reset\s+--hard\b'
+  message: "Destructive git blocked: hard reset discards uncommitted changes"
+  severity: block
+
+- name: git-clean
+  match: '\bgit\s+clean\b.*-[a-zA-Z]*f'
+  message: "Destructive git blocked: git clean -f removes untracked files"
+  severity: block
+
+- name: git-checkout-dot
+  match: '\bgit\s+checkout\s+\.'
+  message: "Destructive git blocked: git checkout . discards all uncommitted changes"
+  severity: block
+
+- name: git-restore-dot
+  match: '\bgit\s+restore\s+\.'
+  message: "Destructive git blocked: git restore . discards all uncommitted changes"
+  severity: block
+
+- name: git-branch-force-delete
+  match: '\bgit\s+branch\s+-D\b'
+  message: "Destructive git blocked: git branch -D force-deletes a branch"
+  severity: block
+
+# ── Infrastructure ──
+
+- name: kubectl-delete
+  match: '\bkubectl\s+delete\b'
+  message: "Kubernetes resource deletion blocked. Use targeted operations instead."
+  severity: block
+
+- name: terraform-production-apply
+  match: '(terragrunt|terraform)\s+apply'
+  flags: i
+  requires: '(live|production|prod)'
+  requires_flags: i
+  message: "Production apply blocked. CI/CD is the only path to production."
+  severity: block
+
+# ── Authentication ──
+
+- name: gcloud-auth
+  match: '\bgcloud\s+auth\b'
+  flags: i
+  message: "Authentication blocked. Ask the user to authenticate manually."
+  severity: block
+
+- name: gh-auth
+  match: '\bgh\s+auth\b'
+  flags: i
+  message: "Authentication blocked. Ask the user to authenticate manually."
+  severity: block
+
+- name: confluent-auth
+  match: '\bconfluent\s+login\b'
+  flags: i
+  message: "Authentication blocked. Ask the user to authenticate manually."
+  severity: block
+
+# ── GCP destructive operations ──
+
+- name: gsutil-recursive-delete
+  match: '\bgsutil\b.*\brm\b.*-r'
+  message: "GCS recursive deletion blocked. Use targeted operations instead."
+  severity: block
+
+- name: gcloud-project-delete
+  match: '\bgcloud\s+projects\s+delete\b'
+  message: "GCP project deletion blocked. This is irreversible."
+  severity: block
+
+# ── BigQuery ──
+
+- name: bq-all-commands
+  match: '(?:^|[;&|]\s*)\bbq\s+'
+  message: "BigQuery CLI commands blocked. Use the BigQuery Console or ask the user to run manually."
+  severity: block
