@@ -96,7 +96,7 @@ Start `herdr`, then run `cr new` inside a Git repository with at least one commi
 `raycast/` holds [Raycast script commands](https://github.com/raycast/script-commands). It is not symlinked by rcm; to use them, add the folder in Raycast under Settings → Extensions → Script Commands → Add Directories, then give a command a hotkey in its settings.
 
 - `connect-airpods.sh` connects the first paired Bluetooth device whose name contains "AirPods" (set `AIRPODS_ADDRESS` to pin one). It turns Bluetooth on if needed and retries up to three times. Requires `blueutil`.
-- `open-project.sh` searches `~/git` by part of a folder name and opens the project in herdr. To also open it in an editor, install Zed, Visual Studio Code or Cursor separately. The script tries them in that order.
+- `open-project.sh` searches `~/git` by part of a folder name. To search other folders, list every folder to search, `~/git` included, in `~/.config/agentic-mac/roots`, one per line (`~` works); the first folder wins when two have a project with the same name. In a shell, `AGENTIC_PROJECTS` (colon-separated) overrides the file. It opens the project in herdr. To also open it in an editor, install Zed, Visual Studio Code or Cursor separately. The script tries them in that order.
 - `next-agent.sh`, `agent-dashboard.sh` and `open-herdr.sh` go to the next agent that needs you, the dashboard, and a new herdr window.
 - `kill-port.sh` ends the program that listens on a port.
 - `open-gmail.sh` and `open-calendar.sh` switch to Gmail or Google Calendar in Brave, or open it in a new tab. They use `browser-tab` (linked to `~/.local/bin`). The first time, macOS asks whether Raycast may control Brave.
