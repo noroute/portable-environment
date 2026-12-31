@@ -40,6 +40,15 @@ Portable minimal, opinionated dotfiles for Mac, managed with [rcm](https://githu
 
 Aliases (via oh-my-zsh git plugin), global gitignore, diffs with [delta](https://github.com/dandavison/delta).
 
+[gita](https://github.com/nosarthur/gita) updates many repositories at once. Register the ones with a remote in a group, then update them all:
+
+```sh
+gita add -g github ~/git/some-repo ~/git/another-repo
+gita up github
+```
+
+`gita up` (`config/gita/cmds.json`) only fast-forwards. Unlike `gita pull`, which rebases here, it also works with uncommitted changes, and stops if an update would overwrite them. `gita ll` shows the state of every repository. The list of repositories stays in `~/.config/gita` on each machine, not in this repo.
+
 ### macOS
 
 [Optional Emacs keybindings](#install-macos-keybindings) move by word (Option-F, Option-B), delete the next word (Option-D) and jump to the start or end of the document (Option-<, Option->). They replace the special characters on those keys and work in apps that use the macOS text system and honor custom bindings. Apps with their own keyboard handling may ignore them.
