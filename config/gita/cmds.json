@@ -1,0 +1,6 @@
+{
+"up":{
+  "cmd": "git pull --no-rebase --ff-only",
+  "help": "fast-forward to the remote; never rebases or creates merge commits"
+  }
+}
